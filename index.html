@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="uz">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Usta chaqirish: santexnik, elektrik, konditsioner ustasi, maishiy texnika, mebel va tozalash xizmatiga Telegram orqali buyurtma bering.">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Usta chaqirish: santexnik, elektrik, tozalash</title>
+<style>
+/* bitta ustun: sarlavha, ikkita bo'lim, pastga yopishmaydigan oddiy forma */
+:root{--bg:#f1f4f5;--card:#fff;--fg:#13262e;--mut:#5b6e76;--line:#d3dee2;--acc:#0e6b73;--on:#fff;--sun:#f5b700;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171b;--card:#17242a;--fg:#e6eef0;--mut:#98abb2;--line:#2b3d45;--acc:#4cc0c4;--on:#06262a;--err:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171b;--card:#17242a;--fg:#e6eef0;--mut:#98abb2;--line:#2b3d45;--acc:#4cc0c4;--on:#06262a;--err:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:480px;margin:0 auto;padding-block:20px 40px}
+h1{font-size:26px;margin:0 0 2px}h2{font-size:17px;margin:20px 0 10px}
+.mut{color:var(--mut);font-size:14px;margin:0}
+nav{display:flex;gap:8px;margin-top:16px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 14px;min-height:44px}
+nav button{flex:1}
+button[aria-pressed="true"],.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{text-align:left}
+.grid small{display:block;opacity:.8;font-size:12px}
+.price{font-weight:600}.grid small.price{opacity:1;margin-top:4px}
+.tg{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:10px;background:var(--acc);color:var(--on);font-weight:600;text-decoration:none}
+label{display:block;font-size:14px;margin:12px 0 4px}
+input,textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two>div{min-width:0}
+.check{display:flex;gap:10px;align-items:center}.check input{width:20px;height:20px}
+.main{width:100%;margin-top:16px;font-weight:600}
+#err{color:var(--err);margin:12px 0 0}
+.order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}
+.order b{font-size:17px}
+.tag{display:inline-block;background:var(--sun);color:#13262e;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+<main>
+<h1>Usta chaqirish</h1>
+<p class="mut">Uydagi nosozlikni yozing, qulay vaqtni tanlang.</p>
+<nav><button id="tNew" aria-pressed="true">Yangi buyurtma</button><button id="tList" aria-pressed="false">Buyurtmalarim (<span id="n">0</span>)</button></nav>
+
+<section id="new">
+<h2>Qaysi usta kerak?</h2>
+<div class="grid" id="services"></div>
+<p class="mut" style="margin-top:8px">Narxlar namuna. Yakuniy narxni usta bilan kelishing.</p>
+<form id="f" novalidate>
+<label for="desc">Muammo</label><textarea id="desc" rows="3" placeholder="Masalan: oshxonadagi jo'mrak oqyapti"></textarea>
+<label for="addr">Manzil</label><input id="addr" autocomplete="street-address" placeholder="Tuman, ko'cha, uy, xonadon">
+<label for="phone">Telefon raqamingiz</label><input id="phone" type="tel" autocomplete="tel" placeholder="+998 90 123 45 67">
+<label class="check"><input type="checkbox" id="urgent">Shoshilinch (imkon qadar tez)</label>
+<div class="two" id="when"><div><label for="date">Sana</label><input type="date" id="date"></div><div><label for="time">Vaqt</label><input type="time" id="time"></div></div>
+<p id="err" role="alert"></p>
+<button class="main" type="submit">Buyurtmani saqlash</button>
+</form>
+<p class="mut" style="margin-top:10px">Bu namuna ilova: buyurtma ustaga o'zi yuborilmaydi. Saqlagach, "Telegram orqali yuborish"ni bosing va xabarni jo'nating.</p>
+</section>
+
+<section id="list" hidden><h2>Buyurtmalarim</h2><p class="mut" id="msg" role="status"></p><div id="orders"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// Narxlar namuna: haqiqiy narxlarni shu yerga yozing (so'mda, boshlang'ich narx)
+const S=[["Santexnik","Quvur, jo'mrak, unitaz",80000],["Elektrik","Rozetka, chiroq, sim",70000],["Konditsioner","O'rnatish, tozalash",150000],["Maishiy texnika","Kir yuvgich, muzlatgich",100000],["Mebel ustasi","Yig'ish, ta'mirlash",90000],["Tozalash","Uy va ofis",200000]];
+const TG="academicdoctor1"; // operatorning Telegram username'i, @ belgisisiz
+const priceOf=n=>{const x=S.find(s=>s[0]===n);return x?x[2].toLocaleString("ru-RU")+" so'mdan":""};
+const tgLink=o=>TG?"https://t.me/"+TG+"?text="+encodeURIComponent(textOf(o)):"https://t.me/share/url?url="+encodeURIComponent(textOf(o));
+let service="",orders=[],armed=null;
+try{const d=JSON.parse(localStorage.getItem("orders"));if(Array.isArray(d))orders=d}catch(e){}
+const save=()=>{try{localStorage.setItem("orders",JSON.stringify(orders));return true}catch(e){return false}};
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,fn)=>{const b=el("button",text);b.type="button";b.onclick=fn;return b};
+const pad=x=>String(x).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const whenText=o=>o.urgent?"Imkon qadar tez":o.date.split("-").reverse().join(".")+", "+o.time;
+const textOf=o=>`Usta kerak: ${o.service}\nMuammo: ${o.desc}\nManzil: ${o.addr}\nTelefon: ${o.phone}\nVaqt: ${whenText(o)}\nTaxminiy narx: ${priceOf(o.service)}`;
+
+S.forEach(([name,sub])=>{
+  const price=priceOf(name);
+  const b=btn(name,()=>{service=name;[...$("services").children].forEach(c=>c.setAttribute("aria-pressed",c===b))});
+  b.setAttribute("aria-pressed","false");b.append(el("small",sub),el("small",price,"price"));$("services").append(b);
+});
+function tab(list){$("list").hidden=!list;$("new").hidden=list;$("tList").setAttribute("aria-pressed",list);$("tNew").setAttribute("aria-pressed",!list)}
+$("tNew").onclick=()=>tab(false);$("tList").onclick=()=>tab(true);
+$("urgent").onchange=()=>$("when").hidden=$("urgent").checked;
+$("date").min=today();
+
+function draw(){
+  $("n").textContent=orders.length;
+  const box=$("orders");box.textContent="";
+  if(!orders.length){box.append(el("p","Hali buyurtma yo'q. \"Yangi buyurtma\" bo'limidan birinchisini yozing.","mut"));return}
+  orders.forEach(o=>{
+    const c=el("div","","order");
+    const h=el("b",o.service);if(o.done)h.append(el("span","Bajarildi","tag"));
+    c.append(h,el("div",o.desc),el("div",o.addr,"mut"),el("div",o.phone,"mut"),el("div",whenText(o),"mut"),el("div",priceOf(o.service),"price"));
+    const r=el("div","","row");
+    const a=el("a","Telegram orqali yuborish","tg");a.href=tgLink(o);a.target="_blank";a.rel="noopener";r.append(a);
+    r.append(btn("Matnni nusxalash",async()=>{
+      try{await navigator.clipboard.writeText(textOf(o));$("msg").textContent="Nusxalandi. Endi ustaga yuboring."}
+      catch(e){$("msg").textContent="Nusxalab bo'lmadi. Quyidagi matnni belgilab oling.";const p=el("pre",textOf(o));p.style.whiteSpace="pre-wrap";c.append(p)}
+    }));
+    r.append(btn(o.done?"Qaytarish":"Bajarildi",()=>{o.done=!o.done;save();draw()}));
+    r.append(btn(armed===o.id?"Ha, o'chirilsin":"O'chirish",()=>{
+      if(armed!==o.id){armed=o.id;draw();return}
+      orders=orders.filter(x=>x!==o);armed=null;save();draw();
+    }));
+    c.append(r);box.append(c);
+  });
+}
+$("f").onsubmit=e=>{
+  e.preventDefault();
+  const o={id:Date.now(),service,desc:$("desc").value.trim(),addr:$("addr").value.trim(),phone:$("phone").value.trim(),urgent:$("urgent").checked,date:$("date").value,time:$("time").value,done:false};
+  const digits=o.phone.replace(/\D/g,"");
+  const err=!o.service?"Usta turini tanlang.":!o.desc?"Muammoni qisqa yozing.":!o.addr?"Manzilni yozing.":!/^(998)?\d{9}$/.test(digits)?"Telefon raqamini to'liq yozing, masalan +998 90 123 45 67.":!o.urgent&&(!o.date||!o.time)?"Sana va vaqtni tanlang.":!o.urgent&&new Date(o.date+"T"+o.time)<new Date()?"Bu vaqt o'tib ketgan, boshqasini tanlang.":"";
+  $("err").textContent=err;if(err)return;
+  orders.unshift(o);const ok=save();
+  $("desc").value="";draw();tab(true);
+  $("msg").textContent=ok?"Buyurtma saqlandi.":"Buyurtma yozildi, lekin qurilmada saqlanmadi. Matnini hozir nusxalang.";
+};
+draw();
+</script>
+</html>
