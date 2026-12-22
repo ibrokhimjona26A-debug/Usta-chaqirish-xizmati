@@ -1,0 +1,96 @@
+name: APK yasash
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/apk.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.7'
+          cache-disabled: true
+      - name: Loyiha fayllarini yaratish
+        run: |
+          cat > settings.gradle <<'END'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app' 
+          END
+          mkdir -p app
+          cat > app/build.gradle <<'END'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+              namespace 'uz.ustachaqirish.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'uz.ustachaqirish.app'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          END
+          mkdir -p app/src/main
+          cat > app/src/main/AndroidManifest.xml <<'END'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:label="Usta chaqirish" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          END
+          mkdir -p app/src/main/java/uz/ustachaqirish/app
+          cat > app/src/main/java/uz/ustachaqirish/app/MainActivity.java <<'END'
+          package uz.ustachaqirish.app;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.os.Bundle;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          public class MainActivity extends Activity {
+              static final String SITE = "https://ibrokhimjona26a-debug.github.io/Usta-chaqirish-xizmati/";
+
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  WebView web = new WebView(this);
+                  web.getSettings().setJavaScriptEnabled(true);
+                  web.getSettings().setDomStorageEnabled(true);
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                          if (request.getUrl().toString().startsWith(SITE)) return false;
+                          try {
+                              startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
+                          } catch (Exception e) {
+                              // bu havolani ochadigan ilova yo'q
+                          }
+                          return true;
+                      }
+                  });
+                  setContentView(web);
+                  web.loadUrl(SITE);
+              }
+          }
+          END
+      - name: APK yigish
+        run: gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v7
+        with:
+          name: usta-chaqirish-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
