@@ -2,9 +2,9 @@
 <html lang="uz">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Usta chaqirish: santexnik, elektrik, konditsioner ustasi, maishiy texnika, mebel va tozalash xizmatiga Telegram orqali buyurtma bering.">
+<meta name="description" content="Namangan shahrida usta chaqirish: santexnik, elektrik, konditsioner ustasi, maishiy texnika, mebel va tozalash xizmatiga Telegram orqali buyurtma bering.">
 <style>body{margin:0}[hidden]{display:none!important}</style>
-<title>Usta chaqirish: santexnik, elektrik, tozalash</title>
+<title>Usta chaqirish Namangan: santexnik, elektrik, tozalash</title>
 <style>
 /* bitta ustun: sarlavha, ikkita bo'lim, pastga yopishmaydigan oddiy forma */
 :root{--bg:#f1f4f5;--card:#fff;--fg:#13262e;--mut:#5b6e76;--line:#d3dee2;--acc:#0e6b73;--on:#fff;--sun:#f5b700;--err:#b3261e}
@@ -38,8 +38,9 @@ input,textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--c
 </style>
 <main>
 <h1>Usta chaqirish</h1>
-<p class="mut">Uydagi nosozlikni yozing, qulay vaqtni tanlang.</p>
+<p class="mut">Namangan shahri. Uydagi nosozlikni yozing, qulay vaqtni tanlang.</p>
 <nav><button id="tNew" aria-pressed="true">Yangi buyurtma</button><button id="tList" aria-pressed="false">Buyurtmalarim (<span id="n">0</span>)</button></nav>
+<a class="tg" style="margin-top:8px" href="https://t.me/masterchaqiruv" target="_blank" rel="noopener">Telegram sahifamiz</a>
 
 <section id="new">
 <h2>Qaysi usta kerak?</h2>
@@ -58,6 +59,14 @@ input,textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--c
 </section>
 
 <section id="list" hidden><h2>Buyurtmalarim</h2><p class="mut" id="msg" role="status"></p><div id="orders"></div></section>
+<section style="margin-top:28px">
+<h2>Namanganda usta chaqirish</h2>
+<p>Namangan shahrida santexnik, elektrik, konditsioner ustasi, maishiy texnika ta'miri, mebel ustasi va tozalash xizmatiga Telegram orqali buyurtma bering.</p>
+<h2>Ko'p beriladigan savollar</h2>
+<p><b>Buyurtma qanday beriladi?</b><br>Usta turini tanlang, muammo, manzil, telefon va vaqtni yozing. Buyurtmani saqlab, "Telegram orqali yuborish" tugmasini bosing va xabarni jo'nating.</p>
+<p><b>Narx qancha?</b><br>Sahifadagi narxlar namuna. Yakuniy narx usta bilan kelishiladi.</p>
+<p><b>Shoshilinch chaqirsa bo'ladimi?</b><br>Buyurtmada "Shoshilinch" belgisini qo'ying. Kelish vaqti Telegramda kelishiladi.</p>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
