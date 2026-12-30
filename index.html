@@ -35,12 +35,37 @@ input,textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--c
 .order b{font-size:17px}
 .tag{display:inline-block;background:var(--sun);color:#13262e;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:6px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* yangi ko'rinish */
+main{padding-block:0 40px}
+.hero{background:linear-gradient(145deg,#0e6b73,#0a3f4a);color:#fff;border-radius:0 0 24px 24px;margin:0 -16px;padding:28px 20px 22px}
+.hero h1{font-size:32px;letter-spacing:-.5px;margin:10px 0 6px}
+.hero p{margin:0;color:#d5eaec}
+.city{display:inline-block;background:#f5b700;color:#13262e;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
+.social{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.social a{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff66;border-radius:12px;color:#fff;font-weight:600;text-decoration:none}
+nav{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px}
+nav button{border:0;border-radius:12px;background:transparent}
+h2{font-size:19px;margin:26px 0 12px}
+.grid{gap:10px}
+.grid button{border-radius:16px;padding:14px;box-shadow:0 2px 8px #0000000f}
+.grid button svg{display:block;width:40px;height:40px;padding:8px;margin-bottom:10px;border-radius:12px;background:#f5b700;color:#13262e;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grid button{font-weight:700}.grid small{font-weight:400}.grid small.price{font-weight:700;color:var(--acc)}
+.grid button[aria-pressed="true"] .price{color:var(--on)}
+#f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px 16px;margin-top:16px}
+input,textarea{background:var(--bg);border-radius:12px;padding:12px}
+.main{min-height:52px;border-radius:14px;font-size:17px}
+.order{border-radius:16px}
+.faq p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px}
 </style>
 <main>
+<header class="hero">
+<span class="city">Namangan shahri</span>
 <h1>Usta chaqirish</h1>
-<p class="mut">Namangan shahri. Uydagi nosozlikni yozing, qulay vaqtni tanlang.</p>
+<p>Uydagi nosozlikni yozing, qulay vaqtni tanlang.</p>
+<div class="social"><a href="https://t.me/masterchaqiruv" target="_blank" rel="noopener">Telegram sahifamiz</a><a href="https://www.instagram.com/ustachaqirishxizmati" target="_blank" rel="noopener">Instagram</a></div>
+</header>
 <nav><button id="tNew" aria-pressed="true">Yangi buyurtma</button><button id="tList" aria-pressed="false">Buyurtmalarim (<span id="n">0</span>)</button></nav>
-<a class="tg" style="margin-top:8px" href="https://t.me/masterchaqiruv" target="_blank" rel="noopener">Telegram sahifamiz</a>
 
 <section id="new">
 <h2>Qaysi usta kerak?</h2>
@@ -59,7 +84,7 @@ input,textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--c
 </section>
 
 <section id="list" hidden><h2>Buyurtmalarim</h2><p class="mut" id="msg" role="status"></p><div id="orders"></div></section>
-<section style="margin-top:28px">
+<section class="faq">
 <h2>Namanganda usta chaqirish</h2>
 <p>Namangan shahrida santexnik, elektrik, konditsioner ustasi, maishiy texnika ta'miri, mebel ustasi va tozalash xizmatiga Telegram orqali buyurtma bering.</p>
 <h2>Ko'p beriladigan savollar</h2>
@@ -85,10 +110,11 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+
 const whenText=o=>o.urgent?"Imkon qadar tez":o.date.split("-").reverse().join(".")+", "+o.time;
 const textOf=o=>`Usta kerak: ${o.service}\nMuammo: ${o.desc}\nManzil: ${o.addr}\nTelefon: ${o.phone}\nVaqt: ${whenText(o)}\nTaxminiy narx: ${priceOf(o.service)}`;
 
-S.forEach(([name,sub])=>{
+const ICONS=['<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','<path d="M12 2v20M3 7l18 10M21 7 3 17"/>','<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/>','<path d="M5 11V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5M3 11h18v6H3zM6 17v3M18 17v3"/>','<path d="m12 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'];
+S.forEach(([name,sub],i)=>{
   const price=priceOf(name);
   const b=btn(name,()=>{service=name;[...$("services").children].forEach(c=>c.setAttribute("aria-pressed",c===b))});
-  b.setAttribute("aria-pressed","false");b.append(el("small",sub),el("small",price,"price"));$("services").append(b);
+  b.setAttribute("aria-pressed","false");b.append(el("small",sub),el("small",price,"price"));b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[i]+"</svg>");$("services").append(b);
 });
 function tab(list){$("list").hidden=!list;$("new").hidden=list;$("tList").setAttribute("aria-pressed",list);$("tNew").setAttribute("aria-pressed",!list)}
 $("tNew").onclick=()=>tab(false);$("tList").onclick=()=>tab(true);
